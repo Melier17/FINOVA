@@ -4,7 +4,13 @@ import { PrismaClient } from "@prisma/client";
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   async onModuleInit(): Promise<void> {
-    await this.$connect();
+    // Keep the API process alive when the database is temporarily unavailable.
+    // Readiness checks expose the dependency state; Prisma reconnects on later queries.
+    try {
+      await this.$connect();
+    } catch {
+      // Deliberately handled by the readiness endpoint.
+    }
   }
 
   async onModuleDestroy(): Promise<void> {
