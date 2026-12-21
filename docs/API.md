@@ -152,3 +152,26 @@ Both accounts must be active, belong to the same space, and use the same currenc
 - `GET /api/spaces/:spaceId/budgets`: list budgets in the space.
 - Budgets require an active expense category in the same finance space, a positive decimal amount, and an end date later than the start date. Periods: `WEEKLY`, `MONTHLY`, `YEARLY`.
 - Currency defaults to the finance space currency and can be overridden with a three-letter currency code.
+
+
+## Budget execution
+
+The budget listing includes calculated execution fields:
+
+- `spent`: expense total for the budget category, matching currency and date range.
+- `remaining`: budget amount minus the recorded expense total (may be negative when exceeded).
+- `percentageUsed`: percentage consumed, rounded to two decimal places.
+- `isExceeded`: whether recorded spending is greater than the budget amount.
+
+The end date is inclusive. Expenses in another currency are not mixed into the budget total.
+
+## Database migrations
+
+The initial PostgreSQL migration is stored in `apps/api/prisma/migrations`. Configure `DATABASE_URL` before applying it:
+
+- `npm run db:generate`: generate the Prisma client.
+- `npm run db:migrate`: create/apply development migrations.
+- `npm run db:deploy`: apply committed migrations in a deployment environment.
+- `npm run db:studio`: open Prisma Studio.
+
+Do not commit database credentials. Use environment variables or the hosting provider's secret manager.
