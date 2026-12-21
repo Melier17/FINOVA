@@ -16,6 +16,10 @@
     "dev:web": "npm run dev --workspace @finova/web",
     "dev:api": "npm run start:dev --workspace @finova/api",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run db:generate --workspace @finova/api",
+    "db:migrate": "npm run db:migrate --workspace @finova/api",
+    "db:deploy": "npm run db:deploy --workspace @finova/api",
+    "db:studio": "npm run db:studio --workspace @finova/api"
   }
 }
