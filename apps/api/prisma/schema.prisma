@@ -7,41 +7,72 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum FinanceSpaceType { PERSONAL FAMILY }
-enum SpaceRole { OWNER ADMIN MEMBER }
-enum AccountType { CASH BANK SAVINGS CREDIT OTHER }
-enum TransactionType { INCOME EXPENSE TRANSFER }
-enum CategoryType { INCOME EXPENSE }
-enum BudgetPeriod { WEEKLY MONTHLY YEARLY }
+enum FinanceSpaceType {
+  PERSONAL
+  FAMILY
+}
+
+enum SpaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum AccountType {
+  CASH
+  BANK
+  SAVINGS
+  CREDIT
+  OTHER
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+enum BudgetPeriod {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
 
 model User {
-  id                   String         @id @default(uuid()) @db.Uuid
-  email                String         @unique @db.VarChar(254)
-  passwordHash         String         @map("password_hash") @db.VarChar(255)
-  displayName          String         @map("display_name") @db.VarChar(100)
-  isActive             Boolean        @default(true) @map("is_active")
-  createdAt            DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt            DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
-  ownedSpaces          FinanceSpace[] @relation("SpaceOwner")
+  id                   String          @id @default(uuid()) @db.Uuid
+  email                String          @unique @db.VarChar(254)
+  passwordHash         String          @map("password_hash") @db.VarChar(255)
+  displayName          String          @map("display_name") @db.VarChar(100)
+  isActive             Boolean         @default(true) @map("is_active")
+  createdAt            DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  ownedSpaces          FinanceSpace[]  @relation("SpaceOwner")
   memberships          SpaceMember[]
-  createdTransactions Transaction[]  @relation("TransactionCreator")
+  createdTransactions Transaction[]   @relation("TransactionCreator")
+
   @@map("users")
 }
 
 model FinanceSpace {
-  id              String          @id @default(uuid()) @db.Uuid
-  name            String          @db.VarChar(100)
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String           @db.VarChar(100)
   type            FinanceSpaceType
-  ownerId         String          @map("owner_id") @db.Uuid
-  defaultCurrency String          @default("COP") @map("default_currency") @db.Char(3)
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  owner           User            @relation("SpaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  ownerId         String           @map("owner_id") @db.Uuid
+  defaultCurrency String           @default("COP") @map("default_currency") @db.Char(3)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  owner           User             @relation("SpaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   members         SpaceMember[]
   accounts        Account[]
   categories      Category[]
   transactions    Transaction[]
   budgets         Budget[]
+
   @@index([ownerId])
   @@map("finance_spaces")
 }
@@ -54,6 +85,7 @@ model SpaceMember {
   joinedAt DateTime     @default(now()) @map("joined_at") @db.Timestamptz(3)
   space    FinanceSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([spaceId, userId])
   @@index([userId])
   @@map("space_members")
@@ -71,6 +103,7 @@ model Account {
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   space          FinanceSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   transactions   Transaction[]
+
   @@index([spaceId])
   @@map("accounts")
 }
@@ -86,6 +119,7 @@ model Category {
   space        FinanceSpace  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   transactions Transaction[]
   budgets      Budget[]
+
   @@unique([spaceId, name, type])
   @@index([spaceId, type])
   @@map("categories")
@@ -108,6 +142,7 @@ model Transaction {
   account     Account         @relation(fields: [accountId], references: [id], onDelete: Restrict)
   category    Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   createdBy   User            @relation("TransactionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
   @@index([spaceId, occurredAt])
   @@index([accountId, occurredAt])
   @@index([categoryId, occurredAt])
@@ -128,6 +163,7 @@ model Budget {
   updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   space      FinanceSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   category   Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
   @@index([spaceId, startsAt, endsAt])
   @@index([categoryId])
   @@map("budgets")
