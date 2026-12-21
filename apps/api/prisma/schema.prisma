@@ -54,6 +54,7 @@ model User {
   ownedSpaces          FinanceSpace[]  @relation("SpaceOwner")
   memberships          SpaceMember[]
   createdTransactions Transaction[]   @relation("TransactionCreator")
+  createdTransfers     Transfer[]      @relation("TransferCreator")
 
   @@map("users")
 }
@@ -71,6 +72,7 @@ model FinanceSpace {
   accounts        Account[]
   categories      Category[]
   transactions    Transaction[]
+  transfers       Transfer[]
   budgets         Budget[]
 
   @@index([ownerId])
@@ -103,6 +105,8 @@ model Account {
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   space          FinanceSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   transactions   Transaction[]
+  outgoingTransfers Transfer[] @relation("TransferSource")
+  incomingTransfers Transfer[] @relation("TransferDestination")
 
   @@index([spaceId])
   @@map("accounts")
@@ -147,6 +151,28 @@ model Transaction {
   @@index([accountId, occurredAt])
   @@index([categoryId, occurredAt])
   @@map("transactions")
+}
+
+model Transfer {
+  id             String       @id @default(uuid()) @db.Uuid
+  spaceId        String       @map("space_id") @db.Uuid
+  fromAccountId  String       @map("from_account_id") @db.Uuid
+  toAccountId    String       @map("to_account_id") @db.Uuid
+  createdById    String       @map("created_by_id") @db.Uuid
+  amount         Decimal      @db.Decimal(19, 4)
+  currency       String       @db.Char(3)
+  occurredAt     DateTime     @map("occurred_at") @db.Timestamptz(3)
+  description    String?      @db.VarChar(500)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  space          FinanceSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  fromAccount    Account      @relation("TransferSource", fields: [fromAccountId], references: [id], onDelete: Restrict)
+  toAccount      Account      @relation("TransferDestination", fields: [toAccountId], references: [id], onDelete: Restrict)
+  createdBy      User         @relation("TransferCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, occurredAt])
+  @@index([fromAccountId, occurredAt])
+  @@index([toAccountId, occurredAt])
+  @@map("transfers")
 }
 
 model Budget {
