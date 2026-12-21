@@ -175,3 +175,11 @@ The initial PostgreSQL migration is stored in `apps/api/prisma/migrations`. Conf
 - `npm run db:studio`: open Prisma Studio.
 
 Do not commit database credentials. Use environment variables or the hosting provider's secret manager.
+
+
+## Financial reports
+
+- `GET /api/spaces/:spaceId/reports/summary?from=2026-12-01&to=2026-12-31&currency=COP`
+- Requires authenticated membership in the requested finance space.
+- Dates are inclusive. Currency defaults to the finance space currency; only transactions recorded in the selected currency are included.
+- Returns income, expenses, net balance, transaction count, and category totals with category colors and counts. Internal transfers are excluded from income/expense reporting.
