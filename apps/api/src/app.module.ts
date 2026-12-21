@@ -1,5 +1,6 @@
 import { Controller, Get, HttpException, HttpStatus, Module } from "@nestjs/common";
 import { AccountsModule } from "./accounts/accounts.module";
+import { CategoriesModule } from "./categories/categories.module";
 import { AuthModule } from "./auth/auth.module";
 import { FinanceSpacesModule } from "./finance-spaces/finance-spaces.module";
 import { PrismaModule } from "./database/prisma.module";
@@ -34,6 +35,7 @@ class HealthController {
     AuthModule,
     FinanceSpacesModule,
     AccountsModule,
+    CategoriesModule,
     TransactionsModule,
   ],
   controllers: [HealthController],
