@@ -6,6 +6,8 @@ import { FinanceSpacesModule } from "./finance-spaces/finance-spaces.module";
 import { PrismaModule } from "./database/prisma.module";
 import { PrismaService } from "./database/prisma.service";
 import { TransactionsModule } from "./transactions/transactions.module";
+import { TransfersModule } from "./transfers/transfers.module";
+import { BudgetsModule } from "./budgets/budgets.module";
 
 @Controller("health")
 class HealthController {
@@ -37,6 +39,8 @@ class HealthController {
     AccountsModule,
     CategoriesModule,
     TransactionsModule,
+    TransfersModule,
+    BudgetsModule,
   ],
   controllers: [HealthController],
 })
