@@ -35,13 +35,15 @@ export class BudgetsService {
     });
 
     return Promise.all(budgets.map(async (budget) => {
+      const dayAfterEnd = new Date(budget.endsAt);
+      dayAfterEnd.setUTCDate(dayAfterEnd.getUTCDate() + 1);
       const expenses = await this.prisma.transaction.aggregate({
         where: {
           spaceId,
           categoryId: budget.categoryId,
           type: "EXPENSE",
           currency: budget.currency,
-          occurredAt: { gte: budget.startsAt, lte: budget.endsAt },
+          occurredAt: { gte: budget.startsAt, lt: dayAfterEnd },
         },
         _sum: { amount: true },
       });
