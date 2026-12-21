@@ -1,4 +1,5 @@
 import { Controller, Get, HttpException, HttpStatus, Module } from "@nestjs/common";
+import { FinanceSpacesModule } from "./finance-spaces/finance-spaces.module";
 import { PrismaModule } from "./database/prisma.module";
 import { PrismaService } from "./database/prisma.service";
 
@@ -25,7 +26,7 @@ class HealthController {
 }
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, FinanceSpacesModule],
   controllers: [HealthController],
 })
 export class AppModule {}
