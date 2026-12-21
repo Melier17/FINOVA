@@ -1,46 +1,56 @@
-# API reference — foundation
+# API reference
 
 The API is served by the NestJS application in `apps/api`. The global route prefix is `/api`.
 
 ## Health checks
 
-### Application liveness
+- `GET /api/health`: confirms the HTTP process is responding.
+- `GET /api/health/ready`: confirms PostgreSQL can answer a readiness query; returns `503` otherwise.
 
-- Method: `GET`
-- Path: `/api/health`
-- Authentication: not required
-- Success response:
+## Authentication
+
+All request bodies are validated by a global NestJS validation pipe. Unknown properties are rejected.
+
+### Register
+
+`POST /api/auth/register`
 
 ```json
 {
-  "status": "ok",
-  "service": "finova-api"
+  "email": "person@example.com",
+  "password": "a-long-password-of-at-least-12",
+  "displayName": "Alex"
 }
 ```
 
-This endpoint confirms that the HTTP application is responding. It intentionally does not depend on PostgreSQL.
+Creates an account and its initial personal finance space in one database transaction. The initial space is named `Mis finanzas`, uses COP as its default currency, and grants the creator the `OWNER` role.
 
-### Database readiness
+Passwords are hashed with bcrypt (12 salt rounds). The response includes a 15-minute bearer access token and a user profile; the password hash is never returned.
 
-- Method: `GET`
-- Path: `/api/health/ready`
-- Authentication: not required
-- Success response: `200` with `{"status":"ready","database":"connected"}`
-- Failure response: `503` when PostgreSQL cannot answer a readiness query.
+### Login
 
-## Request validation
+`POST /api/auth/login`
 
-The global NestJS validation pipe transforms DTOs, strips no unknown properties silently, and rejects non-whitelisted fields. DTOs use class-validator decorators.
+```json
+{
+  "email": "person@example.com",
+  "password": "a-long-password-of-at-least-12"
+}
+```
+
+Returns the same access-token and profile structure. Invalid credentials receive a generic `401` response.
+
+### Current profile
+
+`GET /api/auth/me`
+
+Requires `Authorization: Bearer <accessToken>`. The server verifies the JWT and derives the user ID from its signed `sub` claim. A client-supplied user ID is never used as authentication evidence.
+
+## Environment
+
+- `DATABASE_URL`: PostgreSQL connection string.
+- `JWT_SECRET`: unique secret of at least 32 characters. Configure it in the deployment provider's secret environment settings; never commit a real value.
 
 ## Finance spaces
 
-The initial domain service is implemented, but public finance-space HTTP routes are intentionally not exposed yet. Authentication must establish the user identity server-side before create/list/member operations can be safely exposed. Never accept a user ID from an untrusted request body as proof of identity.
-
-## API conventions
-
-- Resource-oriented REST routes.
-- JSON request and response bodies.
-- DTO validation at the API boundary.
-- Consistent HTTP status codes and error responses.
-- Authentication and finance-space authorization for protected routes.
-- Versioning policy to be established before the first public API release.
+The finance-space service implements membership-scoped listing and role checks. Public space-management routes remain disabled until their controllers are connected to the verified authentication guard.
