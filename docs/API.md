@@ -74,3 +74,52 @@ The authenticated user becomes the initial `OWNER`. The owner ID is derived from
 
 - `DATABASE_URL`: PostgreSQL connection string.
 - `JWT_SECRET`: unique secret of at least 32 characters. Configure it in the deployment provider's secret environment settings; never commit a real value.
+
+## Accounts and balances
+
+All account routes require a bearer token and membership in the specified finance space.
+
+- `POST /api/spaces/:spaceId/accounts`: create an account.
+- `GET /api/spaces/:spaceId/accounts`: list active accounts and their calculated balances.
+- Account types: `CASH`, `BANK`, `SAVINGS`, `CREDIT`, `OTHER`.
+- Monetary amounts are accepted as decimal strings and persisted using PostgreSQL `DECIMAL(19,4)`; calculations use Prisma Decimal, not JavaScript floating-point arithmetic.
+- Opening balance defaults to zero. Account currency defaults to the finance space currency.
+
+Example account request:
+
+```json
+{
+  "name": "Cuenta principal",
+  "type": "BANK",
+  "currency": "COP",
+  "openingBalance": "1250000.00"
+}
+```
+
+## Categories
+
+- `POST /api/spaces/:spaceId/categories`: create an income or expense category.
+- `GET /api/spaces/:spaceId/categories`: list active categories in the space.
+- Category names are unique per finance space and category type.
+- Optional color uses the hexadecimal `#RRGGBB` format.
+
+## Transactions
+
+Transactions are scoped to an account and finance space:
+
+- `POST /api/spaces/:spaceId/accounts/:accountId/transactions`: record an income or expense.
+- `GET /api/spaces/:spaceId/accounts/:accountId/transactions`: list the latest 100 account transactions.
+
+Example expense request:
+
+```json
+{
+  "type": "EXPENSE",
+  "amount": "24500.00",
+  "categoryId": "00000000-0000-4000-8000-000000000000",
+  "occurredAt": "2026-12-21T12:00:00.000Z",
+  "description": "Compra de mercado"
+}
+```
+
+The category, when supplied, must belong to the same space and match the transaction type. Transaction currency must match the account currency. Transfer transactions are intentionally rejected until balanced two-account transfer semantics are implemented.
