@@ -39,11 +39,19 @@ export class AccountsService {
       },
     });
 
-    const totals = await this.prisma.transaction.groupBy({
+    const [totals, outgoing, incoming] = await Promise.all([this.prisma.transaction.groupBy({
       by: ["accountId", "type"],
       where: { spaceId, accountId: { in: accounts.map((account) => account.id) } },
       _sum: { amount: true },
-    });
+    }), this.prisma.transfer.groupBy({
+      by: ["fromAccountId"],
+      where: { spaceId, fromAccountId: { in: accounts.map((account) => account.id) } },
+      _sum: { amount: true },
+    }), this.prisma.transfer.groupBy({
+      by: ["toAccountId"],
+      where: { spaceId, toAccountId: { in: accounts.map((account) => account.id) } },
+      _sum: { amount: true },
+    })]);
 
     return accounts.map((account) => {
       let balance = new Prisma.Decimal(account.openingBalance);
@@ -51,6 +59,12 @@ export class AccountsService {
         if (total.accountId !== account.id || !total._sum.amount) continue;
         if (total.type === TransactionType.INCOME) balance = balance.plus(total._sum.amount);
         if (total.type === TransactionType.EXPENSE) balance = balance.minus(total._sum.amount);
+      }
+      for (const transfer of outgoing) {
+        if (transfer.fromAccountId === account.id && transfer._sum.amount) balance = balance.minus(transfer._sum.amount);
+      }
+      for (const transfer of incoming) {
+        if (transfer.toAccountId === account.id && transfer._sum.amount) balance = balance.plus(transfer._sum.amount);
       }
       return { ...account, balance: balance.toFixed(4) };
     });
