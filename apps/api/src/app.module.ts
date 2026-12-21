@@ -8,6 +8,7 @@ import { PrismaService } from "./database/prisma.service";
 import { TransactionsModule } from "./transactions/transactions.module";
 import { TransfersModule } from "./transfers/transfers.module";
 import { BudgetsModule } from "./budgets/budgets.module";
+import { ReportsModule } from "./reports/reports.module";
 
 @Controller("health")
 class HealthController {
@@ -41,6 +42,7 @@ class HealthController {
     TransactionsModule,
     TransfersModule,
     BudgetsModule,
+    ReportsModule,
   ],
   controllers: [HealthController],
 })
