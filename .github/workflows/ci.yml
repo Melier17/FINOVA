@@ -12,6 +12,8 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://finova:ci-placeholder@localhost:5432/finova?schema=public
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,6 +23,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Validate Prisma schema
+        run: npx prisma validate --schema apps/api/prisma/schema.prisma
+      - name: Generate Prisma client
+        run: npx prisma generate --schema apps/api/prisma/schema.prisma
       - name: Build workspaces
         run: npm run build
       - name: Type-check workspaces
