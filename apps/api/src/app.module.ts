@@ -1,12 +1,31 @@
-import { Controller, Get, Module } from "@nestjs/common";
+import { Controller, Get, HttpException, HttpStatus, Module } from "@nestjs/common";
+import { PrismaModule } from "./database/prisma.module";
+import { PrismaService } from "./database/prisma.service";
 
 @Controller("health")
 class HealthController {
+  constructor(private readonly prisma: PrismaService) {}
+
   @Get()
   getHealth(): { status: string; service: string } {
     return { status: "ok", service: "finova-api" };
   }
+
+  @Get("ready")
+  async getReadiness(): Promise<{ status: string; database: string }> {
+    const ready = await this.prisma.isDatabaseReady();
+    if (!ready) {
+      throw new HttpException(
+        { status: "error", database: "unavailable" },
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    }
+    return { status: "ready", database: "connected" };
+  }
 }
 
-@Module({ controllers: [HealthController] })
+@Module({
+  imports: [PrismaModule],
+  controllers: [HealthController],
+})
 export class AppModule {}
