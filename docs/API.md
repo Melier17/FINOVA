@@ -123,3 +123,32 @@ Example expense request:
 ```
 
 The category, when supplied, must belong to the same space and match the transaction type. Transaction currency must match the account currency. Transfer transactions are intentionally rejected until balanced two-account transfer semantics are implemented.
+
+
+## Internal transfers
+
+Transfers are stored as one dedicated record, not as income/expense transactions. This preserves reporting semantics and makes the balance impact atomic: the source account is reduced and the destination account increased by the same amount.
+
+- `POST /api/spaces/:spaceId/transfers`: create an internal transfer.
+- `GET /api/spaces/:spaceId/transfers`: list the latest 100 transfers.
+
+Example:
+
+```json
+{
+  "fromAccountId": "00000000-0000-4000-8000-000000000001",
+  "toAccountId": "00000000-0000-4000-8000-000000000002",
+  "amount": "150000.00",
+  "occurredAt": "2026-12-21T12:00:00.000Z",
+  "description": "Traslado a ahorros"
+}
+```
+
+Both accounts must be active, belong to the same space, and use the same currency. The amount must be positive. Every operation is authorized through the authenticated user's space membership.
+
+## Budgets
+
+- `POST /api/spaces/:spaceId/budgets`: create a budget.
+- `GET /api/spaces/:spaceId/budgets`: list budgets in the space.
+- Budgets require an active expense category in the same finance space, a positive decimal amount, and an end date later than the start date. Periods: `WEEKLY`, `MONTHLY`, `YEARLY`.
+- Currency defaults to the finance space currency and can be overridden with a three-letter currency code.
