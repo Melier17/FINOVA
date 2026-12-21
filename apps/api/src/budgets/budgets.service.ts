@@ -25,8 +25,36 @@ export class BudgetsService {
   }
   async list(userId: string, spaceId: string) {
     await this.spaces.requireMembership(userId, spaceId);
-    return this.prisma.budget.findMany({ where: { spaceId }, orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
-      select: { id: true, categoryId: true, name: true, amount: true, currency: true, period: true, startsAt: true, endsAt: true,
-        category: { select: { name: true, color: true } } } });
+    const budgets = await this.prisma.budget.findMany({
+      where: { spaceId },
+      orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
+      select: {
+        id: true, categoryId: true, name: true, amount: true, currency: true, period: true, startsAt: true, endsAt: true,
+        category: { select: { name: true, color: true } },
+      },
+    });
+
+    return Promise.all(budgets.map(async (budget) => {
+      const expenses = await this.prisma.transaction.aggregate({
+        where: {
+          spaceId,
+          categoryId: budget.categoryId,
+          type: "EXPENSE",
+          currency: budget.currency,
+          occurredAt: { gte: budget.startsAt, lte: budget.endsAt },
+        },
+        _sum: { amount: true },
+      });
+      const spent = expenses._sum.amount ?? new Prisma.Decimal(0);
+      const remaining = new Prisma.Decimal(budget.amount).minus(spent);
+      const percentage = spent.dividedBy(budget.amount).mul(100).toDecimalPlaces(2);
+      return {
+        ...budget,
+        spent: spent.toFixed(4),
+        remaining: remaining.toFixed(4),
+        percentageUsed: percentage.toFixed(2),
+        isExceeded: spent.greaterThan(budget.amount),
+      };
+    }));
   }
 }
