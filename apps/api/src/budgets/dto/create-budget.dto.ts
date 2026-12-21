@@ -8,7 +8,7 @@ export class CreateBudgetDto {
   @Length(2, 100)
   name!: string;
   @IsString()
-  @Matches(/^\\d{1,15}(\\.\\d{1,4})?$/)
+  @Matches(/^\d{1,15}(\.\d{1,4})?$/)
   amount!: string;
   @IsOptional()
   @IsString()
