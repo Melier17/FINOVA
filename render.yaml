@@ -12,7 +12,7 @@ services:
     plan: free
     region: ohio
     buildCommand: npm install && npm run db:generate && npm run build --workspace @finova/api
-    startCommand: node apps/api/dist/main.js
+    startCommand: npm run db:deploy && node apps/api/dist/main.js
     healthCheckPath: /api/health/ready
     envVars:
       - key: DATABASE_URL
