@@ -203,3 +203,12 @@ Do not commit database credentials. Use environment variables or the hosting pro
 ### Unusual spending detection
 
 The alerts endpoint also compares expense totals by category across two consecutive 30-day windows. It reports a warning when the latest window is at least 50% higher than the previous window, and marks increases of 100% or more as critical. Categories without prior-period spending are excluded to avoid misleading percentage comparisons. This is a deterministic indicator, not a fraud finding or financial diagnosis.
+
+
+## Financial recommendations
+
+- `GET /api/spaces/:spaceId/recommendations`
+- Optional query parameter: `currency=COP`; defaults to the finance space currency.
+- Requires authenticated membership in the finance space.
+- Evaluates the latest 30 days of recorded income and expenses and active budgets. Rules can highlight expenses exceeding income, positive cash flow, concentration in a single expense category (30% or more), and budget usage at or above 80%.
+- Recommendations are explainable, deterministic budgeting observations. They do not move money, connect to banks, or constitute investment or financial advice.
