@@ -198,3 +198,8 @@ Do not commit database credentials. Use environment variables or the hosting pro
 
 - `npm test`: runs API unit tests with Jest.
 - GitHub Actions runs Prisma validation/client generation, workspace build, type-checking, and API unit tests on pushes and pull requests to `main`.
+
+
+### Unusual spending detection
+
+The alerts endpoint also compares expense totals by category across two consecutive 30-day windows. It reports a warning when the latest window is at least 50% higher than the previous window, and marks increases of 100% or more as critical. Categories without prior-period spending are excluded to avoid misleading percentage comparisons. This is a deterministic indicator, not a fraud finding or financial diagnosis.
