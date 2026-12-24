@@ -80,12 +80,13 @@ Example for local development in `apps/web/.env.local`:
 VITE_API_URL=http://localhost:3000/api
 ```
 
-The web client supports account registration, login, listing the authenticated user's finance spaces, and displaying the recommendations endpoint. Its bearer token is held in browser session storage and is cleared when the session is closed or the user signs out. Configure the production API URL through the web hosting provider's build-time environment settings. The API must allow the web app's origin through its CORS configuration.
+The web client supports account registration, login, listing the authenticated user's finance spaces, and displaying the recommendations endpoint. Its bearer token is held in browser session storage and is cleared when the session is closed or the user signs out. Configure the production API URL through the web hosting provider's build-time environment settings. The API allows browser origins listed in the comma-separated `CORS_ORIGIN` environment variable. Set this to the exact deployed web origin(s), without a trailing slash; the local default is `http://localhost:5173`.
 
 ## Environment
 
 - `DATABASE_URL`: PostgreSQL connection string.
 - `JWT_SECRET`: unique secret of at least 32 characters. Configure it in the deployment provider's secret environment settings; never commit a real value.
+- `CORS_ORIGIN`: comma-separated allowlist of exact browser origins; defaults to `http://localhost:5173`.
 
 ## Accounts and balances
 
