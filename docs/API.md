@@ -70,6 +70,18 @@ Returns only spaces where the authenticated user has an active membership, inclu
 
 The authenticated user becomes the initial `OWNER`. The owner ID is derived from the verified token, not from the request body.
 
+## Web application configuration
+
+The React client reads `VITE_API_URL` as the API base URL, including the `/api` prefix. If it is not set, local development uses `http://localhost:3000/api`.
+
+Example for local development in `apps/web/.env.local`:
+
+```dotenv
+VITE_API_URL=http://localhost:3000/api
+```
+
+The web client supports account registration, login, listing the authenticated user's finance spaces, and displaying the recommendations endpoint. Its bearer token is held in browser session storage and is cleared when the session is closed or the user signs out. Configure the production API URL through the web hosting provider's build-time environment settings. The API must allow the web app's origin through its CORS configuration.
+
 ## Environment
 
 - `DATABASE_URL`: PostgreSQL connection string.
