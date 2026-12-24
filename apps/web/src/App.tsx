@@ -3,7 +3,13 @@ import type { FormEvent } from "react";
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from "@finova/shared";
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:3000/api").replace(/\/$/, "");
-const today = () => new Date().toISOString().slice(0, 10);
+function localDateString(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+const today = () => localDateString(new Date());
 type User = { id: string; email: string; displayName: string };
 type FinanceSpace = { id: string; name: string; type: "PERSONAL" | "FAMILY"; defaultCurrency: string };
 type Account = { id: string; name: string; type: string; currency: string; openingBalance: string; balance: string };
@@ -78,7 +84,7 @@ export default function App() {
     if (!selectedSpace) return;
     setError("");
     const from = new Date(); from.setDate(from.getDate() - 29);
-    const fromText = from.toISOString().slice(0, 10);
+    const fromText = localDateString(from);
     const toText = today();
     const query = new URLSearchParams({ from: fromText, to: toText });
     const results = await Promise.all([
