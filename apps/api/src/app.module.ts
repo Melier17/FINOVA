@@ -10,6 +10,7 @@ import { TransfersModule } from "./transfers/transfers.module";
 import { BudgetsModule } from "./budgets/budgets.module";
 import { ReportsModule } from "./reports/reports.module";
 import { AlertsModule } from "./alerts/alerts.module";
+import { RecommendationsModule } from "./recommendations/recommendations.module";
 
 @Controller("health")
 class HealthController {
@@ -45,6 +46,7 @@ class HealthController {
     BudgetsModule,
     ReportsModule,
     AlertsModule,
+    RecommendationsModule,
   ],
   controllers: [HealthController],
 })
