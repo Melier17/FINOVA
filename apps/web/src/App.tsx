@@ -123,10 +123,13 @@ export default function App() {
   }
 
   async function submitResource(event: FormEvent<HTMLFormElement>, endpoint: string, build: (form: HTMLFormElement) => object, success: string) {
-    event.preventDefault(); setSaving(true); setError(""); setNotice("");
+    event.preventDefault();
+    const form = event.currentTarget;
+    const payload = build(form);
+    setSaving(true); setError(""); setNotice("");
     try {
-      await request(endpoint, { method: "POST", body: JSON.stringify(build(event.currentTarget)) });
-      event.currentTarget.reset(); await loadFinance();
+      await request(endpoint, { method: "POST", body: JSON.stringify(payload) });
+      form.reset(); await loadFinance();
       setNotice(success);
     } catch (err) { setError(err instanceof Error ? err.message : "No se pudo guardar el registro."); }
     finally { setSaving(false); }
