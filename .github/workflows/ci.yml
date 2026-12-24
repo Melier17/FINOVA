@@ -26,7 +26,7 @@ jobs:
       - name: Report dependency vulnerabilities
         run: |
           npm audit --json > npm-audit.json || true
-          node -e 'const fs = require("node:fs"); try { const audit = JSON.parse(fs.readFileSync("npm-audit.json", "utf8")); const summary = audit.metadata?.vulnerabilities ?? {}; console.log("Dependency audit summary:", JSON.stringify(summary)); for (const [name, item] of Object.entries(audit.vulnerabilities ?? {})) console.log(`${name}: severity=${item.severity}; direct=${item.isDirect}; fixAvailable=${JSON.stringify(item.fixAvailable)}`); } catch { console.log("Dependency audit report could not be parsed; inspect npm audit output above."); }'
+          node -e 'const fs = require("node:fs"); try { const audit = JSON.parse(fs.readFileSync("npm-audit.json", "utf8")); const summary = audit.metadata?.vulnerabilities ?? {}; console.log("Dependency audit summary:", JSON.stringify(summary)); for (const [name, item] of Object.entries(audit.vulnerabilities ?? {})) { console.log(`${name}: severity=${item.severity}; direct=${item.isDirect}; range=${item.range}; fixAvailable=${JSON.stringify(item.fixAvailable)}`); for (const via of item.via ?? []) console.log(`  advisory: ${typeof via === "string" ? via : `${via.title} | ${via.url} | range=${via.range}`}`); } } catch { console.log("Dependency audit report could not be parsed; inspect npm audit output above."); }'
       - name: Validate Prisma schema
         run: npx prisma validate --schema apps/api/prisma/schema.prisma
       - name: Generate Prisma client
