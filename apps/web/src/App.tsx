@@ -18,7 +18,13 @@ type Tab = "overview" | "accounts" | "movements" | "budgets" | "categories" | "r
 
 function money(value?: string, currency = "COP") {
   if (value === undefined || value === null || value === "") return "—";
-  return new Intl.NumberFormat("es-CO", { style: "currency", currency, maximumFractionDigits: 0 }).format(Number(value));
+  return new Intl.NumberFormat("es-CO", { style: "currency", currency }).format(Number(value));
+}
+function decimalToScaled(value: string): bigint {
+  const match = /^(-?)(\\d+)(?:\\.(\\d+))?$/.exec(value);
+  if (!match) return 0n;
+  const magnitude = BigInt(match[2]) * 10000n + BigInt((match[3] ?? "").padEnd(4, "0").slice(0, 4));
+  return match[1] === "-" ? -magnitude : magnitude;
 }
 function dateLabel(value: string) {
   return new Intl.DateTimeFormat("es-CO", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
@@ -138,7 +144,13 @@ export default function App() {
 
   const activeSpace = spaces.find((space) => space.id === selectedSpace);
   const activeAccount = accounts.find((account) => account.id === selectedAccount);
-  const totalBalance = useMemo(() => accounts.reduce((sum, account) => sum + Number(account.balance), 0), [accounts]);
+  const balanceByCurrency = useMemo(() => {
+    const totals = new Map<string, bigint>();
+    for (const account of accounts) {
+      totals.set(account.currency, (totals.get(account.currency) ?? 0n) + decimalToScaled(account.balance));
+    }
+    return Array.from(totals, ([currency, amount]) => ({ currency, amount: Number(amount) / 10000 }));
+  }, [accounts]);
   const incomeCategories = categories.filter((category) => category.type === "INCOME");
   const expenseCategories = categories.filter((category) => category.type === "EXPENSE");
 
@@ -180,7 +192,7 @@ export default function App() {
 
           {tab === "overview" && <>
             <div className="overview-cards">
-              <article className="overview-card balance-card"><span>SALDO TOTAL REGISTRADO</span><strong>{money(String(totalBalance), activeSpace?.defaultCurrency ?? "COP")}</strong><small>Saldo calculado de tus cuentas activas</small></article>
+              <article className="overview-card balance-card"><span>SALDOS POR MONEDA</span><strong className="balance-values">{balanceByCurrency.length ? balanceByCurrency.map(({currency,amount}) => <span key={currency}>{money(String(amount),currency)}</span>) : money("0",activeSpace?.defaultCurrency ?? "COP")}</strong><small>Se muestran por separado para no mezclar monedas.</small></article>
               <article className="overview-card"><span>INGRESOS · 30 DÍAS</span><strong>{money(report?.totals.income, report?.currency)}</strong><small>Según movimientos registrados</small></article>
               <article className="overview-card"><span>GASTOS · 30 DÍAS</span><strong>{money(report?.totals.expenses, report?.currency)}</strong><small>Según movimientos registrados</small></article>
               <article className="overview-card"><span>BALANCE NETO · 30 DÍAS</span><strong className={Number(report?.totals.net ?? 0) >= 0 ? "positive" : "negative"}>{money(report?.totals.net, report?.currency)}</strong><small>{report?.totals.transactionCount ?? 0} movimientos</small></article>
