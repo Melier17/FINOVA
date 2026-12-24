@@ -7,7 +7,8 @@ describe("AlertsService", () => {
   };
   const prisma = {
     budget: { findMany: jest.fn() },
-    transaction: { aggregate: jest.fn() },
+    transaction: { aggregate: jest.fn(), groupBy: jest.fn().mockResolvedValue([]) },
+    category: { findMany: jest.fn().mockResolvedValue([]) },
   };
   const service = new AlertsService(prisma as never, spaces as never);
 
