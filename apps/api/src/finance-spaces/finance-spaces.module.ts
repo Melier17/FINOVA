@@ -7,6 +7,6 @@ import { FinanceSpacesService } from "./finance-spaces.service";
   imports: [AuthModule],
   controllers: [FinanceSpacesController],
   providers: [FinanceSpacesService],
-  exports: [FinanceSpacesService],
+  exports: [FinanceSpacesService, AuthModule],
 })
 export class FinanceSpacesModule {}
