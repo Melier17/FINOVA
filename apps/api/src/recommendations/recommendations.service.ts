@@ -30,7 +30,7 @@ export class RecommendationsService {
       }),
       this.prisma.budget.findMany({
         where: { spaceId, currency, startsAt: { lte: to }, endsAt: { gte: to } },
-        select: { id: true, name: true, amount: true, categoryId: true },
+        select: { id: true, name: true, amount: true, categoryId: true, startsAt: true, endsAt: true },
       }),
     ]);
 
