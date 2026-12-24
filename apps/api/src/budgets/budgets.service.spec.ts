@@ -16,6 +16,7 @@ describe("BudgetsService", () => {
     amount: "500000",
     startsAt: "2026-12-01",
     endsAt: "2026-12-31",
+    period: "MONTHLY",
   };
 
   beforeEach(() => jest.clearAllMocks());
