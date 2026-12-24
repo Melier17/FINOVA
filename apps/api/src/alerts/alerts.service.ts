@@ -80,7 +80,7 @@ export class AlertsService {
         _sum: { amount: true },
       }),
     ]);
-    const previousByCategory = new Map(recentGroups.length >= 0 ? previousGroups.map((item) => [item.categoryId, item._sum.amount ?? new Prisma.Decimal(0)]) : []);
+    const previousByCategory = new Map(previousGroups.map((item) => [item.categoryId, item._sum.amount ?? new Prisma.Decimal(0)]));
     const recentIds = recentGroups.filter((item) => item.categoryId !== null).map((item) => item.categoryId as string);
     const categoryRows = recentIds.length ? await this.prisma.category.findMany({ where: { id: { in: recentIds }, spaceId }, select: { id: true, name: true } }) : [];
     const categoryNames = new Map(categoryRows.map((category) => [category.id, category.name]));
