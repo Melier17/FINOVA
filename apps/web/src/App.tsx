@@ -41,6 +41,7 @@ export default function App() {
   const [report, setReport] = useState<Report | null>(null);
   const [recommendations, setRecommendations] = useState<RecommendationResponse | null>(null);
   const [selectedAccount, setSelectedAccount] = useState("");
+  const [transactionType, setTransactionType] = useState<"INCOME" | "EXPENSE">("EXPENSE");
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -211,17 +212,17 @@ export default function App() {
             <div className="form-stack">
               <form className="form-panel" onSubmit={(e) => submitResource(e, `/spaces/${selectedSpace}/accounts/${selectedAccount}/transactions`, (form) => ({type:value(form,"type"),amount:value(form,"amount"),categoryId:value(form,"categoryId") || undefined,occurredAt:new Date(value(form,"occurredAt") + "T12:00:00.000Z").toISOString(),description:value(form,"description") || undefined}), "Movimiento registrado.")}>
                 <span className="section-kicker">REGISTRO</span><h3>Nuevo movimiento</h3>
-                <label>Tipo<select name="type" defaultValue="EXPENSE"><option value="EXPENSE">Gasto</option><option value="INCOME">Ingreso</option></select></label>
+                <label>Tipo<select name="type" value={transactionType} onChange={(e) => setTransactionType(e.target.value as "INCOME" | "EXPENSE")}><option value="EXPENSE">Gasto</option><option value="INCOME">Ingreso</option></select></label>
                 <label>Valor<input name="amount" required inputMode="decimal" pattern="\d{1,15}(\.\d{1,4})?" placeholder="0" /></label>
-                <label>Categoría<select name="categoryId" defaultValue=""><option value="">Sin categoría</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name} · {category.type === "INCOME" ? "Ingreso" : "Gasto"}</option>)}</select></label>
+                <label>Categoría<select name="categoryId" defaultValue=""><option value="">Sin categoría</option>{(transactionType === "INCOME" ? incomeCategories : expenseCategories).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
                 <label>Fecha<input name="occurredAt" type="date" required defaultValue={today()} /></label>
                 <label>Descripción<input name="description" maxLength={500} placeholder="Detalle opcional" /></label>
                 <button className="primary-button" disabled={saving || !selectedAccount}>{saving ? "Guardando…" : "Guardar movimiento"}</button>
               </form>
-              <form className="form-panel" onSubmit={(e) => submitResource(e, `/spaces/${selectedSpace}/transfers`, (form) => ({fromAccountId:value(form,"fromAccountId"),toAccountId:value(form,"toAccountId"),amount:value(form,"amount"),occurredAt:new Date(value(form,"occurredAt") + "T12:00:00.000Z").toISOString(),description:value(form,"description") || undefined}), "Transferencia registrada.")}>
+              <form key={selectedAccount} className="form-panel" onSubmit={(e) => submitResource(e, `/spaces/${selectedSpace}/transfers`, (form) => ({fromAccountId:value(form,"fromAccountId"),toAccountId:value(form,"toAccountId"),amount:value(form,"amount"),occurredAt:new Date(value(form,"occurredAt") + "T12:00:00.000Z").toISOString(),description:value(form,"description") || undefined}), "Transferencia registrada.")}>
                 <span className="section-kicker">ENTRE TUS CUENTAS</span><h3>Transferir saldo</h3>
-                <label>Desde<select name="fromAccountId" required>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
-                <label>Hacia<select name="toAccountId" required>{accounts.filter((account) => account.id !== selectedAccount).map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
+                <label>Desde<select name="fromAccountId" required defaultValue={selectedAccount}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
+                <label>Hacia<select name="toAccountId" required defaultValue={accounts.find((account) => account.id !== selectedAccount)?.id ?? ""}>{accounts.filter((account) => account.id !== selectedAccount).map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
                 <label>Valor<input name="amount" required inputMode="decimal" pattern="\d{1,15}(\.\d{1,4})?" /></label>
                 <label>Fecha<input name="occurredAt" type="date" required defaultValue={today()} /></label>
                 <label>Descripción<input name="description" maxLength={500} /></label>
