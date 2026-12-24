@@ -87,9 +87,21 @@ export class RecommendationsService {
       }
     }
 
-    for (const budget of budgets) {
-      const category = categoryTotals.find((row) => row.categoryId === budget.categoryId);
-      const spent = new Prisma.Decimal(category?._sum.amount ?? 0);
+    const budgetSpending = await Promise.all(budgets.map(async (budget) => {
+      const endExclusive = new Date(budget.endsAt);
+      endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+      const aggregate = await this.prisma.transaction.aggregate({
+        where: {
+          spaceId, categoryId: budget.categoryId, currency, type: TransactionType.EXPENSE,
+          occurredAt: { gte: budget.startsAt, lt: endExclusive },
+        },
+        _sum: { amount: true },
+      });
+      return { budget, spent: aggregate._sum.amount ?? new Prisma.Decimal(0) };
+    }));
+
+    for (const { budget, spent: rawSpent } of budgetSpending) {
+      const spent = new Prisma.Decimal(rawSpent);
       const limit = new Prisma.Decimal(budget.amount);
       const percent = spent.dividedBy(limit).mul(100);
       if (percent.greaterThanOrEqualTo(80)) {
