@@ -122,7 +122,7 @@ Example expense request:
 }
 ```
 
-The category, when supplied, must belong to the same space and match the transaction type. Transaction currency must match the account currency. Transfer transactions are intentionally rejected until balanced two-account transfer semantics are implemented.
+The category, when supplied, must belong to the same space and match the transaction type. Transaction currency must match the account currency. Internal transfers use the dedicated `/api/spaces/:spaceId/transfers` endpoint described below and are not recorded as income or expenses.
 
 
 ## Internal transfers
@@ -183,3 +183,18 @@ Do not commit database credentials. Use environment variables or the hosting pro
 - Requires authenticated membership in the requested finance space.
 - Dates are inclusive. Currency defaults to the finance space currency; only transactions recorded in the selected currency are included.
 - Returns income, expenses, net balance, transaction count, and category totals with category colors and counts. Internal transfers are excluded from income/expense reporting.
+
+
+## Smart alerts
+
+- `GET /api/spaces/:spaceId/alerts`
+- Optional query parameter: `currency=COP` (defaults to the finance space currency).
+- Requires an authenticated member of the finance space.
+- Returns alerts for active budgets in the current date range when spending reaches at least 80% of the limit.
+- Severity is `warning` from 80% through 100%, and `critical` when spending exceeds the limit. Amounts and percentages are calculated with Prisma Decimal.
+- This first version evaluates alerts when requested; it does not send push notifications or email.
+
+## Automated tests
+
+- `npm test`: runs API unit tests with Jest.
+- GitHub Actions runs Prisma validation/client generation, workspace build, type-checking, and API unit tests on pushes and pull requests to `main`.
