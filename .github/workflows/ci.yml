@@ -7,7 +7,11 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: finova-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -39,6 +43,16 @@ jobs:
         run: npm run typecheck
       - name: Run API unit tests
         run: npm test
+      - name: Commit dependency lockfile on main
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(deps): commit reproducible npm lockfile"
+            git push
+          fi
       - name: Upload generated lockfile for review
         if: always()
         uses: actions/upload-artifact@v4
