@@ -21,7 +21,7 @@ function money(value?: string, currency = "COP") {
   return new Intl.NumberFormat("es-CO", { style: "currency", currency }).format(Number(value));
 }
 function decimalToScaled(value: string): bigint {
-  const match = /^(-?)(\\d+)(?:\\.(\\d+))?$/.exec(value);
+  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value);
   if (!match) return 0n;
   const magnitude = BigInt(match[2]) * 10000n + BigInt((match[3] ?? "").padEnd(4, "0").slice(0, 4));
   return match[1] === "-" ? -magnitude : magnitude;
