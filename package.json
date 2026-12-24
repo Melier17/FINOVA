@@ -22,5 +22,13 @@
     "db:deploy": "npm run db:deploy --workspace @finova/api",
     "db:studio": "npm run db:studio --workspace @finova/api",
     "test": "npm run test --workspace @finova/api"
+  },
+  "overrides": {
+    "@nestjs/cli": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "deepmerge-ts": "^8.0.2",
+    "effect": "^3.22.1"
   }
 }
