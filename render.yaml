@@ -28,7 +28,6 @@ services:
     name: finova-web
     runtime: static
     plan: free
-    region: ohio
     buildCommand: npm install && npm run build --workspace @finova/web
     staticPublishPath: apps/web/dist
     envVars:
