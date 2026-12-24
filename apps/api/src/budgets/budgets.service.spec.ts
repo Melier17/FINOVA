@@ -1,4 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
+import { BudgetPeriod } from "@prisma/client";
 import { BudgetsService } from "./budgets.service";
 
 describe("BudgetsService", () => {
@@ -16,7 +17,7 @@ describe("BudgetsService", () => {
     amount: "500000",
     startsAt: "2026-12-01",
     endsAt: "2026-12-31",
-    period: "MONTHLY",
+    period: BudgetPeriod.MONTHLY,
   };
 
   beforeEach(() => jest.clearAllMocks());
