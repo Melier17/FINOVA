@@ -50,6 +50,19 @@ describe("AlertsService", () => {
     expect(result.alerts[1].percentageUsed).toBe("120.00");
   });
 
+  it("detects a 50 percent spending increase by category", async () => {
+    prisma.budget.findMany.mockResolvedValue([]);
+    prisma.transaction.groupBy
+      .mockResolvedValueOnce([{ categoryId: "category-market", _sum: { amount: new Prisma.Decimal("1500") } }])
+      .mockResolvedValueOnce([{ categoryId: "category-market", _sum: { amount: new Prisma.Decimal("1000") } }]);
+    prisma.category.findMany.mockResolvedValue([{ id: "category-market", name: "Mercado" }]);
+    const result = await service.list("user", "space");
+    const spike = result.alerts.find((alert) => alert.code === "UNUSUAL_SPENDING_INCREASE");
+    expect(spike).toBeDefined();
+    expect(spike?.increasePercent).toBe("50.00");
+    expect(spike?.severity).toBe("warning");
+  });
+
   it("rejects malformed currency filters", async () => {
     await expect(service.list("user", "space", "COPX")).rejects.toThrow(
       "Currency must be a valid three-letter code.",
