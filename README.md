@@ -13,6 +13,7 @@ FINOVA is a full-stack application for organizing personal and shared household 
 - Understand spending through transparent calculations and reports.
 - Receive configurable alerts based on budgets and observed patterns.
 - Offer an optional AI layer that explains verified application insights.
+- Provide authenticated web access to personal/family spaces and deterministic financial recommendations.
 
 ## Technology
 
@@ -22,7 +23,7 @@ FINOVA is a full-stack application for organizing personal and shared household 
 | API | NestJS, TypeScript, REST |
 | Data | PostgreSQL, Prisma |
 | Workspace | npm workspaces |
-| Quality | ESLint, automated tests, GitHub Actions (planned) |
+| Quality | Jest unit tests, Prisma validation, TypeScript checks, GitHub Actions |
 
 ## Repository layout
 
@@ -45,7 +46,7 @@ npm run dev:web
 npm run dev:api
 ```
 
-The API and web app are developed independently within the same npm workspace. Database configuration and Prisma integration will be added in the next implementation milestone.
+The API and web app are developed independently within the same npm workspace. Configure PostgreSQL and the required environment variables before starting the API. The web client defaults to `http://localhost:3000/api`; set `VITE_API_URL` in `apps/web/.env.local` when the API runs elsewhere. The API's `CORS_ORIGIN` must include the exact web origin.
 
 ## Project principles
 
