@@ -27,7 +27,7 @@ export class AlertsService {
       },
     });
 
-    const alerts = [];
+    const alerts: Array<Record<string, unknown>> = [];
     for (const budget of budgets) {
       const endExclusive = new Date(budget.endsAt);
       endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
@@ -59,6 +59,48 @@ export class AlertsService {
         percentageUsed: percentage.toFixed(2),
         startsAt: budget.startsAt,
         endsAt: budget.endsAt,
+      });
+    }
+
+    // Compare the latest 30 days with the preceding 30 days by expense category.
+    const recentStart = new Date(today);
+    recentStart.setUTCDate(recentStart.getUTCDate() - 29);
+    const previousStart = new Date(recentStart);
+    previousStart.setUTCDate(previousStart.getUTCDate() - 30);
+
+    const [recentGroups, previousGroups] = await Promise.all([
+      this.prisma.transaction.groupBy({
+        by: ["categoryId"],
+        where: { spaceId, currency, type: "EXPENSE", categoryId: { not: null }, occurredAt: { gte: recentStart, lt: new Date(today.getTime() + 86400000) } },
+        _sum: { amount: true },
+      }),
+      this.prisma.transaction.groupBy({
+        by: ["categoryId"],
+        where: { spaceId, currency, type: "EXPENSE", categoryId: { not: null }, occurredAt: { gte: previousStart, lt: recentStart } },
+        _sum: { amount: true },
+      }),
+    ]);
+    const previousByCategory = new Map(recentGroups.length >= 0 ? previousGroups.map((item) => [item.categoryId, item._sum.amount ?? new Prisma.Decimal(0)]) : []);
+    const recentIds = recentGroups.filter((item) => item.categoryId !== null).map((item) => item.categoryId as string);
+    const categoryRows = recentIds.length ? await this.prisma.category.findMany({ where: { id: { in: recentIds }, spaceId }, select: { id: true, name: true } }) : [];
+    const categoryNames = new Map(categoryRows.map((category) => [category.id, category.name]));
+
+    for (const item of recentGroups) {
+      if (!item.categoryId) continue;
+      const recentSpend = item._sum.amount ?? new Prisma.Decimal(0);
+      const previousSpend = previousByCategory.get(item.categoryId) ?? new Prisma.Decimal(0);
+      if (previousSpend.lessThanOrEqualTo(0)) continue;
+      const increase = recentSpend.minus(previousSpend);
+      const increasePercent = increase.dividedBy(previousSpend).mul(100).toDecimalPlaces(2);
+      if (increasePercent.lessThan(50)) continue;
+      alerts.push({
+        id: "spending-spike-" + item.categoryId,
+        code: "UNUSUAL_SPENDING_INCREASE",
+        severity: increasePercent.greaterThanOrEqualTo(100) ? "critical" : "warning",
+        title: "Aumento inusual de gastos",
+        message: "Tus gastos en " + (categoryNames.get(item.categoryId) ?? "esta categoría") + " aumentaron un " + increasePercent.toFixed(2) + "% frente a los 30 días anteriores.",
+        currency, recentSpend: recentSpend.toFixed(4), previousSpend: previousSpend.toFixed(4),
+        increaseAmount: increase.toFixed(4), increasePercent: increasePercent.toFixed(2), periodDays: 30,
       });
     }
 
