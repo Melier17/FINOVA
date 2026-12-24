@@ -22,7 +22,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        value: https://finova-web.onrender.com
+        value: https://finova-web-y4or.onrender.com
 
   - type: web
     name: finova-web
@@ -31,4 +31,4 @@ services:
     staticPublishPath: apps/web/dist
     envVars:
       - key: VITE_API_URL
-        value: https://finova-api.onrender.com/api
+        value: https://finova-api-y4or.onrender.com/api
