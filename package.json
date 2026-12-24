@@ -20,6 +20,7 @@
     "db:generate": "npm run db:generate --workspace @finova/api",
     "db:migrate": "npm run db:migrate --workspace @finova/api",
     "db:deploy": "npm run db:deploy --workspace @finova/api",
-    "db:studio": "npm run db:studio --workspace @finova/api"
+    "db:studio": "npm run db:studio --workspace @finova/api",
+    "test": "npm run test --workspace @finova/api"
   }
 }
